@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { pagePath, withBase, type Page } from '../i18n/routes.ts';
 import { useTranslations, type Locale } from '../i18n/ui.ts';
 import pkg from '../../package.json';
+import Icon from '../components/Icon.astro';
 
 type Crumb = { label: string; href?: string };
 type Props = { locale: Locale; page?: Page; title?: string; description?: string; crumbs: Crumb[]; alternate: string };
@@ -12,7 +13,7 @@ const t = useTranslations(locale);
 const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
 const version = pkg.version.split('.').slice(0, 2).join('.');
 const library: Page[] = ['home', 'library', 'saved'];
-const icons: Record<Page, string> = { home: '⌂', library: '▤', saved: '☆', kana: 'あ' };
+const icons = { home: 'home', library: 'library', saved: 'bookmark', kana: 'languages' } as const;
 const pageTitle = title ? `${title} — Kotobako` : `Kotobako — ${t('site.description')}`;
 ---
 
@@ -48,7 +49,7 @@ const pageTitle = title ? `${title} — Kotobako` : `Kotobako — ${t('site.desc
           {
             library.map((p) => (
               <a class="nav" href={pagePath(p, locale)} aria-current={p === page ? 'page' : undefined}>
-                <span aria-hidden="true">{icons[p]}</span> <span>{t(`page.${p}`)}</span>
+                <Icon name={icons[p]} /><span>{t(`page.${p}`)}</span>
               </a>
             ))
           }
@@ -56,12 +57,11 @@ const pageTitle = title ? `${title} — Kotobako` : `Kotobako — ${t('site.desc
         <div class="nav-title" id="nav-tools">{t('nav.tools')}</div>
         <nav aria-labelledby="nav-tools">
           <a class="nav" href={pagePath('kana', locale)} aria-current={page === 'kana' ? 'page' : undefined}>
-            <span aria-hidden="true" lang="ja">{icons.kana}</span> <span>{t('page.kana')}</span>
+            <Icon name={icons.kana} /><span>{t('page.kana')}</span>
           </a>
         </nav>
         <div class="side-bottom">
-          <span class="status-dot" aria-hidden="true"></span>
-          {t('site.status')} <small>v{version} · {t('site.statusNote')}</small>
+          {t('site.status')} · v{version}<small>{t('site.statusNote')}</small>
         </div>
       </aside>
       <main id="content" tabindex="-1">
@@ -83,7 +83,7 @@ const pageTitle = title ? `${title} — Kotobako` : `Kotobako — ${t('site.desc
             <a class="icon-button lang-switch" href={alternate} hreflang={otherLocale} lang={otherLocale} aria-label={t('a11y.language')}>
               {otherLocale.toUpperCase()}
             </a>
-            <button id="theme" class="icon-button" type="button" aria-label={t('a11y.theme')}>◐</button>
+            <button id="theme" class="icon-button" type="button" aria-label={t('a11y.theme')}><Icon name="contrast" /></button>
           </div>
         </header>
         <slot />

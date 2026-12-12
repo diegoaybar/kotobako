@@ -1,8 +1,11 @@
 ---
 import type { Resource } from '../lib/schema.ts';
+import { levelRange } from '../lib/resources.ts';
 import { resourcePath } from '../i18n/routes.ts';
-import { categoryLabels, categorySymbols, languageLabel, useTranslations, type Locale } from '../i18n/ui.ts';
+import { categoryLabels, languageLabel, useTranslations, type Locale } from '../i18n/ui.ts';
+import Icon from './Icon.astro';
 import SaveButton from './SaveButton.astro';
+import Seal from './Seal.astro';
 
 type Props = { resource: Resource; locale: Locale; headingLevel?: 2 | 3 };
 
@@ -11,13 +14,13 @@ const t = useTranslations(locale);
 const Heading = `h${headingLevel}` as const;
 const category = categoryLabels[locale][r.category];
 const languages = r.languages.map((code) => languageLabel(locale, code)).join(' / ');
-const levels = r.levels.length === 5 ? 'N5–N1' : r.levels.join(' · ');
 const search = [r.title, r.provider, category, r.description[locale], languages, ...r.levels].join(' ');
+const host = new URL(r.url).host.replace(/^www\d*\./, '');
 ---
 
 <article class="resource" data-resource={r.id} data-category={r.category} data-levels={r.levels.join(' ')} data-search={search}>
   <div class="resource-top">
-    <span class="resource-icon" lang="ja" aria-hidden="true">{categorySymbols[r.category]}</span>
+    <Seal category={r.category} />
     <SaveButton id={r.id} label={t('resource.save', { title: r.title })} />
   </div>
   <div>
@@ -27,12 +30,12 @@ const search = [r.title, r.provider, category, r.description[locale], languages,
   <p>{r.description[locale]}</p>
   <ul class="tags" role="list">
     <li class="tag">{category}</li>
-    <li class="tag">{levels}</li>
+    <li class="tag">{levelRange(r.levels)}</li>
     {r.levelBasis === 'official' && <li class="tag tag-official">{t('resource.official')}</li>}
     <li class="tag">{languages}</li>
   </ul>
   <div class="resource-bottom">
-    <span class="muted">{t('resource.original')}</span>
-    <a href={r.url} target="_blank" rel="noopener noreferrer">{t('resource.open')} <span aria-hidden="true">↗</span></a>
+    <span class="host">{host}</span>
+    <a href={r.url} target="_blank" rel="noopener noreferrer">{t('resource.open')} <Icon name="external" size={14} /></a>
   </div>
 </article>

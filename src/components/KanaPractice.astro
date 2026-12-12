@@ -1,6 +1,7 @@
 ---
 import { glyphs, readings, type Script } from '../lib/kana.ts';
 import { useTranslations, type Locale } from '../i18n/ui.ts';
+import Icon from './Icon.astro';
 
 type Props = { locale: Locale };
 const { locale } = Astro.props;
@@ -19,7 +20,7 @@ const scripts: Script[] = ['hira', 'kata'];
   <div data-glyph lang="ja" class="glyph"></div>
   <div data-choices class="choices" role="group" aria-labelledby="kana-prompt"></div>
   <p data-feedback aria-live="polite" class="feedback"></p>
-  <button data-next class="primary" type="button" disabled>{t('kana.next')} <span aria-hidden="true">→</span></button>
+  <button data-next class="primary" type="button" disabled>{t('kana.next')} <Icon name="next" /></button>
   <button data-reset class="plain" type="button">{t('kana.reset')}</button>
 </div>
 <noscript><p class="note">{t('kana.noScript')}</p></noscript>

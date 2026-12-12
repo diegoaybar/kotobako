@@ -1,32 +1,36 @@
 ---
-import { levels } from '../lib/schema.ts';
+import { levels, type Resource } from '../lib/schema.ts';
+import { countByLevel } from '../lib/resources.ts';
 import { libraryLevelPath } from '../i18n/routes.ts';
 import { levelLabels, useTranslations, type Locale } from '../i18n/ui.ts';
 
-type Props = { locale: Locale };
-const { locale } = Astro.props;
+type Props = { locale: Locale; resources: Resource[] };
+const { locale, resources } = Astro.props;
 const t = useTranslations(locale);
 ---
 
 <section aria-labelledby="levels-title">
   <div class="section-head">
-    <div>
-      <div class="eyebrow">{t('levels.eyebrow')}</div>
-      <h2 id="levels-title">{t('levels.title')}</h2>
-    </div>
-    <span class="muted">JLPT · N5 — N1</span>
+    <h2 id="levels-title">{t('levels.title')}</h2>
+    <span class="muted">JLPT · N5 → N1</span>
   </div>
-  <ul class="levels" role="list">
+  <ol class="levels" role="list">
     {
-      levels.map((level, i) => (
-        <li>
-          <a class="level-card" href={libraryLevelPath(level, locale)}>
-            <span class="level-n">{t('levels.card')} 0{i + 1}</span>
-            <strong>{level}</strong>
-            <small>{levelLabels[locale][level]}</small>
-          </a>
-        </li>
-      ))
+      levels.map((level, i) => {
+        const count = countByLevel(resources, level);
+        return (
+          <li>
+            <a class="level" href={libraryLevelPath(level, locale)}>
+              <span class="level-steps" aria-hidden="true">
+                {levels.map((_, j) => <i class:list={{ on: j <= i }} />)}
+              </span>
+              <strong>{level}</strong>
+              <span class="level-name">{levelLabels[locale][level]}</span>
+              <span class="level-count">{t(count === 1 ? 'catalog.countOne' : 'catalog.countOther', { n: count })}</span>
+            </a>
+          </li>
+        );
+      })
     }
-  </ul>
+  </ol>
 </section>

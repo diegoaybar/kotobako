@@ -14,7 +14,7 @@ const resources = await getResources();
 ---
 
 <Base locale={locale} page="home" crumbs={[{ label: t('crumb.library') }, { label: t('page.home') }]} alternate={pagePath('home', locale === 'es' ? 'en' : 'es')}>
-  <Hero locale={locale} />
-  <Levels locale={locale} />
-  <Catalog locale={locale} resources={resources} eyebrow={t('catalog.eyebrow')} />
+  <Hero locale={locale} resources={resources} />
+  <Levels locale={locale} resources={resources} />
+  <Catalog locale={locale} resources={resources} />
 </Base>

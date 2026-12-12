@@ -2,10 +2,11 @@
 import { categories, levels, type Resource } from '../lib/schema.ts';
 import { categoryLabels, useTranslations, type Locale } from '../i18n/ui.ts';
 import ResourceCard from './ResourceCard.astro';
+import Icon from './Icon.astro';
 
-type Props = { locale: Locale; resources: Resource[]; savedOnly?: boolean; eyebrow?: string; headingLevel?: 1 | 2 };
+type Props = { locale: Locale; resources: Resource[]; savedOnly?: boolean; headingLevel?: 1 | 2 };
 
-const { locale, resources, savedOnly = false, eyebrow, headingLevel = 2 } = Astro.props;
+const { locale, resources, savedOnly = false, headingLevel = 2 } = Astro.props;
 const t = useTranslations(locale);
 const Heading = `h${headingLevel}` as const;
 const used = categories.filter((c) => resources.some((r) => r.category === c));
@@ -21,15 +22,12 @@ const countText = t(resources.length === 1 ? 'catalog.countOne' : 'catalog.count
   data-count-other={t('catalog.countOther')}
 >
   <div class="section-head">
-    <div>
-      {eyebrow && <div class="eyebrow">{eyebrow}</div>}
-      <Heading id="catalog-title" tabindex="-1">{t(savedOnly ? 'catalog.savedTitle' : 'catalog.title')}</Heading>
-    </div>
+    <Heading id="catalog-title" tabindex="-1">{t(savedOnly ? 'catalog.savedTitle' : 'catalog.title')}</Heading>
     <span class="muted" data-count aria-live="polite">{savedOnly ? '' : countText}</span>
   </div>
   <form class="filters js-only" role="search" data-filters>
     <label class="search">
-      <span aria-hidden="true">⌕</span>
+      <Icon name="search" />
       <span class="sr-only">{t('catalog.search')}</span>
       <input name="q" type="search" placeholder={t('catalog.searchPlaceholder')} autocomplete="off" />
     </label>

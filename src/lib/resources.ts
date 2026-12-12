@@ -1,8 +1,19 @@
 import { getCollection } from 'astro:content';
-import type { Resource } from './schema.ts';
+import data from '../data/resources.json';
+import type { Level, Resource } from './schema.ts';
+
+const order = data.map((entry) => entry.id);
 
 export async function getResources(): Promise<Resource[]> {
-  return (await getCollection('resources')).map((entry) => entry.data);
+  return (await getCollection('resources')).map((entry) => entry.data).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+
+export function countByLevel(resources: Resource[], level: Level): number {
+  return resources.filter((r) => r.levels.includes(level)).length;
+}
+
+export function levelRange(levels: readonly Level[]): string {
+  return levels.length === 1 ? (levels[0] ?? '') : `${levels[0]}–${levels.at(-1)}`;
 }
 
 export function relatedTo(resource: Resource, resources: Resource[], limit = 3): Resource[] {

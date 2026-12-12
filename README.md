@@ -83,6 +83,10 @@ Sin cuentas, cookies, analítica ni peticiones a terceros. Los favoritos (`kotob
 3. Implementar importación/exportación de progreso, flashcards y práctica JLPT original.
 4. Implementar lectura asistida con tokenización japonesa; Rust/WASM solo si el rendimiento lo justifica.
 
+## Créditos
+
+Los trazados de los iconos de `src/components/Icon.astro` proceden de [Lucide](https://lucide.dev) (licencia ISC).
+
 ## Licencia del código
 
 MIT; no cubre materiales de terceros. Antes de publicar, confirma el nombre y titular de copyright.

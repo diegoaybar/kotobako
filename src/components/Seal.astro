@@ -1,0 +1,9 @@
+---
+import type { Category } from '../lib/schema.ts';
+import { categorySymbols } from '../i18n/ui.ts';
+
+type Props = { category: Category; size?: 'small' | 'large' };
+const { category, size } = Astro.props;
+---
+
+<span class:list={['seal', size]} lang="ja" aria-hidden="true">{categorySymbols[category]}</span>

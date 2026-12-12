@@ -17,10 +17,7 @@ const t = useTranslations(locale);
   alternate={pagePath('kana', locale === 'es' ? 'en' : 'es')}
 >
   <div class="section-head">
-    <div>
-      <div class="eyebrow">{t('kana.eyebrow')}</div>
-      <h1>{t('kana.title')}</h1>
-    </div>
+    <h1>{t('kana.title')}</h1>
     <span class="muted">{t('kana.subtitle')}</span>
   </div>
   <KanaPractice locale={locale} />

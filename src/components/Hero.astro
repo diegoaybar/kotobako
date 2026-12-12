@@ -1,23 +1,43 @@
 ---
+import type { Resource } from '../lib/schema.ts';
+import { levelRange } from '../lib/resources.ts';
 import { pagePath } from '../i18n/routes.ts';
-import { useTranslations, type Locale } from '../i18n/ui.ts';
+import { categoryLabels, useTranslations, type Locale } from '../i18n/ui.ts';
+import Icon from './Icon.astro';
+import Seal from './Seal.astro';
 
-type Props = { locale: Locale };
-const { locale } = Astro.props;
+type Props = { locale: Locale; resources: Resource[] };
+const { locale, resources } = Astro.props;
 const t = useTranslations(locale);
+const cards = [...new Map(resources.map((r) => [r.category, r])).values()].slice(0, 5).reverse();
+const tabs = ['6%', '60%', '24%', '72%', '40%'];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero-content">
-    <div class="eyebrow"><span aria-hidden="true"></span> {t('hero.eyebrow')}</div>
-    <h1 id="hero-title">{t('hero.title')}<br />{t('hero.titleEnd')} <em>{t('hero.titleEm')}</em></h1>
+    <h1 id="hero-title">{t('hero.title')}</h1>
     <p>{t('hero.body')}</p>
-    <a class="primary" href={pagePath('library', locale)}>{t('hero.cta')} <span aria-hidden="true">↗</span></a>
+    <a class="primary" href={pagePath('library', locale)}>{t('hero.cta')} <Icon name="next" /></a>
   </div>
-  <div class="hero-art" aria-hidden="true">
-    <div class="sun"></div>
-    <div class="paper p1"></div>
-    <div class="paper p2"><span lang="ja">日<br />本<br />語</span><i></i></div>
-    <span class="art-caption" lang="ja">学びのはじまり</span>
+  <div class="drawer" aria-hidden="true">
+    <div class="drawer-cards">
+      {
+        cards.map((r, i) => (
+          <div class="index-card" style={`--i:${i};--n:${cards.length};--tab:${tabs[i]}`}>
+            <span class="index-tab">{levelRange(r.levels)}</span>
+            <div class="index-head">
+              <Seal category={r.category} size="small" />
+              <strong>{r.title}</strong>
+            </div>
+            <span class="index-meta">{r.provider} · {categoryLabels[locale][r.category]}</span>
+            <p>{r.description[locale]}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="drawer-front">
+      <span class="drawer-label"><span lang="ja">ことば</span><span>{resources.length}</span></span>
+      <span class="drawer-pull"></span>
+    </div>
   </div>
 </section>
