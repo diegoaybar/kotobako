@@ -1,0 +1,116 @@
+---
+import { glyphs, readings, type Script } from '../lib/kana.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const scripts: Script[] = ['hira', 'kata'];
+---
+
+<div class="practice js-only" data-kana data-correct={t('kana.correct')} data-wrong={t('kana.wrong')}>
+  <div class="practice-top">
+    <div class="chips" role="group" aria-label={t('kana.script')}>
+      {scripts.map((s) => <button class="chip" type="button" data-script={s} aria-pressed={s === 'hira' ? 'true' : 'false'}>{t(`kana.${s}`)}</button>)}
+    </div>
+    <span><span class="sr-only">{t('kana.score')}: </span><span data-score aria-live="polite">0 / 0</span></span>
+  </div>
+  <p class="muted" id="kana-prompt">{t('kana.prompt')}</p>
+  <div data-glyph lang="ja" class="glyph"></div>
+  <div data-choices class="choices" role="group" aria-labelledby="kana-prompt"></div>
+  <p data-feedback aria-live="polite" class="feedback"></p>
+  <button data-next class="primary" type="button" disabled>{t('kana.next')} <span aria-hidden="true">→</span></button>
+  <button data-reset class="plain" type="button">{t('kana.reset')}</button>
+</div>
+<noscript><p class="note">{t('kana.noScript')}</p></noscript>
+
+<h2 class="chart-title">{t('kana.table')}</h2>
+{
+  scripts.map((s) => (
+    <section class="kana-chart" data-table={s} data-active={s === 'hira' ? '' : undefined} aria-label={t(`kana.${s}`)}>
+      <ul class="kana-table" role="list">
+        {readings.map((reading, i) => (
+          <li class="kana-cell">
+            <strong lang="ja">{glyphs[s][i]}</strong>
+            <small>{reading}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}
+
+<script>
+  import { choicesFor, glyphs, nextIndex, readings, type Script } from '../lib/kana.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-kana]');
+  if (root) {
+    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const choices = $('[data-choices]');
+    const next = $<HTMLButtonElement>('[data-next]');
+    let script: Script = 'hira';
+    let current = -1;
+    let correct = 0;
+    let total = 0;
+    let answered = false;
+
+    const question = () => {
+      current = nextIndex(current);
+      answered = false;
+      $('[data-glyph]').textContent = glyphs[script][current] ?? '';
+      choices.replaceChildren(
+        ...choicesFor(current).map((i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'choice';
+          button.dataset.answer = String(i);
+          button.textContent = readings[i] ?? '';
+          return button;
+        }),
+      );
+      $('[data-feedback]').textContent = '';
+      next.disabled = true;
+    };
+
+    const reset = () => {
+      correct = total = 0;
+      $('[data-score]').textContent = '0 / 0';
+      question();
+    };
+
+    choices.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-answer]');
+      if (!button || answered) return;
+      answered = true;
+      total++;
+      const good = Number(button.dataset.answer) === current;
+      if (good) correct++;
+      $('[data-score]').textContent = `${correct} / ${total}`;
+      for (const option of choices.querySelectorAll<HTMLButtonElement>('[data-answer]')) {
+        option.disabled = true;
+        if (Number(option.dataset.answer) === current) option.classList.add('correct');
+      }
+      if (!good) button.classList.add('wrong');
+      $('[data-feedback]').textContent = good
+        ? (root.dataset.correct ?? '')
+        : (root.dataset.wrong ?? '').replace('{reading}', readings[current] ?? '');
+      next.disabled = false;
+      next.focus();
+    });
+
+    root.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-script]');
+      if (!button) return;
+      script = button.dataset.script as Script;
+      root.querySelectorAll('[data-script]').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      document.querySelectorAll<HTMLElement>('[data-table]').forEach((table) => {
+        table.toggleAttribute('data-active', table.dataset.table === script);
+      });
+      reset();
+    });
+
+    next.addEventListener('click', question);
+    $('[data-reset]').addEventListener('click', reset);
+    reset();
+  }
+</script>

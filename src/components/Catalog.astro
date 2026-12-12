@@ -1,0 +1,137 @@
+---
+import { categories, levels, type Resource } from '../lib/schema.ts';
+import { categoryLabels, useTranslations, type Locale } from '../i18n/ui.ts';
+import ResourceCard from './ResourceCard.astro';
+
+type Props = { locale: Locale; resources: Resource[]; savedOnly?: boolean; eyebrow?: string; headingLevel?: 1 | 2 };
+
+const { locale, resources, savedOnly = false, eyebrow, headingLevel = 2 } = Astro.props;
+const t = useTranslations(locale);
+const Heading = `h${headingLevel}` as const;
+const used = categories.filter((c) => resources.some((r) => r.category === c));
+const countText = t(resources.length === 1 ? 'catalog.countOne' : 'catalog.countOther', { n: resources.length });
+---
+
+<section
+  class="catalog"
+  aria-labelledby="catalog-title"
+  data-catalog
+  data-saved-only={savedOnly ? '' : undefined}
+  data-count-one={t('catalog.countOne')}
+  data-count-other={t('catalog.countOther')}
+>
+  <div class="section-head">
+    <div>
+      {eyebrow && <div class="eyebrow">{eyebrow}</div>}
+      <Heading id="catalog-title" tabindex="-1">{t(savedOnly ? 'catalog.savedTitle' : 'catalog.title')}</Heading>
+    </div>
+    <span class="muted" data-count aria-live="polite">{savedOnly ? '' : countText}</span>
+  </div>
+  <form class="filters js-only" role="search" data-filters>
+    <label class="search">
+      <span aria-hidden="true">⌕</span>
+      <span class="sr-only">{t('catalog.search')}</span>
+      <input name="q" type="search" placeholder={t('catalog.searchPlaceholder')} autocomplete="off" />
+    </label>
+    <label>
+      <span class="sr-only">{t('catalog.levelFilter')}</span>
+      <select name="level">
+        <option value="all">{t('catalog.allLevels')}</option>
+        {levels.map((level) => <option>{level}</option>)}
+      </select>
+    </label>
+  </form>
+  <div class="chips js-only" role="group" aria-label={t('catalog.categories')}>
+    {
+      ['all', ...used].map((c) => (
+        <button class="chip" type="button" data-filter={c} aria-pressed={c === 'all' ? 'true' : 'false'}>
+          {c === 'all' ? t('catalog.allCategories') : categoryLabels[locale][c as Resource['category']]}
+        </button>
+      ))
+    }
+  </div>
+  <div class="resources" data-list>
+    {resources.map((resource) => <ResourceCard resource={resource} locale={locale} headingLevel={headingLevel === 1 ? 2 : 3} />)}
+    <p class="empty" data-empty hidden>{t(savedOnly ? 'catalog.savedEmpty' : 'catalog.empty')}</p>
+  </div>
+  {savedOnly && <noscript><p class="empty">{t('catalog.savedNoScript')}</p></noscript>}
+  <p class="note">{t('catalog.note')}</p>
+</section>
+
+<script>
+  import { ALL, matches, type CatalogEntry } from '../lib/filter.ts';
+  import { readSaved, SAVED_EVENT } from '../lib/storage.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-catalog]');
+  const form = root?.querySelector<HTMLFormElement>('[data-filters]');
+
+  if (root && form) {
+    const savedOnly = root.hasAttribute('data-saved-only');
+    const query = form.elements.namedItem('q') as HTMLInputElement;
+    const level = form.elements.namedItem('level') as HTMLSelectElement;
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-resource]')];
+    const entries = new Map<HTMLElement, CatalogEntry>(
+      cards.map((card) => [
+        card,
+        {
+          id: card.dataset.resource ?? '',
+          category: card.dataset.category ?? '',
+          levels: (card.dataset.levels ?? '').split(' '),
+          text: card.dataset.search ?? '',
+        },
+      ]),
+    );
+    const plural = new Intl.PluralRules(document.documentElement.lang);
+    let category = ALL;
+
+    const params = new URLSearchParams(location.search);
+    query.value = params.get('q') ?? '';
+    if ([...level.options].some((o) => o.value === params.get('level'))) level.value = params.get('level') ?? ALL;
+    if (chips.some((c) => c.dataset.filter === params.get('category'))) category = params.get('category') ?? ALL;
+
+    const syncUrl = () => {
+      const next = new URLSearchParams();
+      if (query.value.trim()) next.set('q', query.value.trim());
+      if (level.value !== ALL) next.set('level', level.value);
+      if (category !== ALL) next.set('category', category);
+      const search = next.toString();
+      history.replaceState(history.state, '', search ? `?${search}` : location.pathname);
+    };
+
+    const render = () => {
+      const saved = readSaved();
+      const filter = { query: query.value, level: level.value, category, savedOnly };
+      let count = 0;
+      for (const [card, entry] of entries) {
+        const visible = matches(entry, filter, saved);
+        card.hidden = !visible;
+        if (visible) count++;
+      }
+      chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filter === category)));
+      root.querySelector<HTMLElement>('[data-empty]')!.hidden = count > 0;
+      const template = (plural.select(count) === 'one' ? root.dataset.countOne : root.dataset.countOther) ?? '';
+      root.querySelector('[data-count]')!.textContent = template.replace('{n}', String(count));
+    };
+
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('input', () => {
+      render();
+      syncUrl();
+    });
+    root.addEventListener('click', (event) => {
+      const chip = (event.target as Element).closest<HTMLButtonElement>('[data-filter]');
+      if (!chip) return;
+      category = chip.dataset.filter ?? ALL;
+      render();
+      syncUrl();
+    });
+    document.addEventListener(SAVED_EVENT, () => {
+      const focused = document.activeElement;
+      render();
+      if (focused instanceof HTMLElement && focused.closest('[hidden]')) root.querySelector<HTMLElement>('#catalog-title')?.focus();
+    });
+    addEventListener('storage', render);
+    render();
+  }
+</script>

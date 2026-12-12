@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+import SaveButton from '../components/SaveButton.astro';
+import { pagePath, resourcePath } from '../i18n/routes.ts';
+import { categoryLabels, categorySymbols, formatDate, languageLabel, useTranslations, type Locale } from '../i18n/ui.ts';
+import { getResources, relatedTo } from '../lib/resources.ts';
+
+type Props = { locale: Locale; id: string };
+const { locale, id } = Astro.props;
+const t = useTranslations(locale);
+const resources = await getResources();
+const r = resources.find((resource) => resource.id === id)!;
+const related = relatedTo(r, resources);
+const host = new URL(r.url).host;
+---
+
+<Base
+  locale={locale}
+  page="library"
+  title={r.title}
+  description={r.description[locale]}
+  crumbs={[
+    { label: t('crumb.library'), href: pagePath('home', locale) },
+    { label: t('page.library'), href: pagePath('library', locale) },
+    { label: r.title },
+  ]}
+  alternate={resourcePath(r.id, locale === 'es' ? 'en' : 'es')}
+>
+  <article class="detail">
+    <header class="detail-head">
+      <span class="resource-icon large" lang="ja" aria-hidden="true">{categorySymbols[r.category]}</span>
+      <div>
+        <div class="eyebrow">{categoryLabels[locale][r.category].toLocaleUpperCase(locale)}</div>
+        <h1>{r.title}</h1>
+        <p class="provider">{r.provider}</p>
+      </div>
+    </header>
+    <p class="lead">{r.description[locale]}</p>
+    <div class="detail-actions">
+      <a class="primary" href={r.url} target="_blank" rel="noopener noreferrer">{t('resource.openSite')} <span aria-hidden="true">↗</span></a>
+      <SaveButton id={r.id} label={t('resource.save', { title: r.title })} text={t('resource.saveShort')} />
+    </div>
+
+    <h2 class="sheet-title">{t('resource.sheet')}</h2>
+    <dl class="sheet">
+      <div><dt>{t('resource.provider')}</dt><dd>{r.provider}</dd></div>
+      <div><dt>{t('resource.category')}</dt><dd>{categoryLabels[locale][r.category]}</dd></div>
+      <div>
+        <dt>{t('resource.levels')}</dt>
+        <dd>{r.levels.join(' · ')}<small>{t(r.levelBasis === 'official' ? 'resource.levelsOfficial' : 'resource.levelsEditorial')}</small></dd>
+      </div>
+      <div><dt>{t('resource.languages')}</dt><dd>{r.languages.map((code) => languageLabel(locale, code)).join(' / ')}</dd></div>
+      <div><dt>{t('resource.cost')}</dt><dd>{t(`cost.${r.access.cost}`)}</dd></div>
+      <div><dt>{t('resource.account')}</dt><dd>{t(`account.${r.access.account}`)}</dd></div>
+      <div>
+        <dt>{t('resource.license')}</dt>
+        <dd>{r.license.url ? <a href={r.license.url} target="_blank" rel="noopener noreferrer">{r.license.name}</a> : r.license.name}</dd>
+      </div>
+      <div><dt>{t('resource.source')}</dt><dd><a href={r.url} target="_blank" rel="noopener noreferrer">{host}</a></dd></div>
+      <div><dt>{t('resource.reviewed')}</dt><dd>{r.reviewed ? <time datetime={r.reviewed}>{formatDate(locale, r.reviewed)}</time> : t('resource.pendingReview')}</dd></div>
+    </dl>
+    <p class="note">{t('resource.linkOnly')}</p>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section aria-labelledby="related-title">
+        <div class="section-head"><h2 id="related-title">{t('resource.related')}</h2></div>
+        <div class="resources">{related.map((resource) => <ResourceCard resource={resource} locale={locale} />)}</div>
+      </section>
+    )
+  }
+</Base>

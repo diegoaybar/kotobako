@@ -1,0 +1,10 @@
+---
+import Resource from '../../views/Resource.astro';
+import { getResources } from '../../lib/resources.ts';
+
+export async function getStaticPaths() {
+  return (await getResources()).map(({ id }) => ({ params: { id } }));
+}
+---
+
+<Resource locale="es" id={Astro.params.id} />

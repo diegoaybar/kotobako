@@ -1,0 +1,23 @@
+---
+import { pagePath } from '../i18n/routes.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-content">
+    <div class="eyebrow"><span aria-hidden="true"></span> {t('hero.eyebrow')}</div>
+    <h1 id="hero-title">{t('hero.title')}<br />{t('hero.titleEnd')} <em>{t('hero.titleEm')}</em></h1>
+    <p>{t('hero.body')}</p>
+    <a class="primary" href={pagePath('library', locale)}>{t('hero.cta')} <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="paper p1"></div>
+    <div class="paper p2"><span lang="ja">日<br />本<br />語</span><i></i></div>
+    <span class="art-caption" lang="ja">学びのはじまり</span>
+  </div>
+</section>

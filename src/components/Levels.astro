@@ -1,0 +1,32 @@
+---
+import { levels } from '../lib/schema.ts';
+import { libraryLevelPath } from '../i18n/routes.ts';
+import { levelLabels, useTranslations, type Locale } from '../i18n/ui.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section aria-labelledby="levels-title">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">{t('levels.eyebrow')}</div>
+      <h2 id="levels-title">{t('levels.title')}</h2>
+    </div>
+    <span class="muted">JLPT · N5 — N1</span>
+  </div>
+  <ul class="levels" role="list">
+    {
+      levels.map((level, i) => (
+        <li>
+          <a class="level-card" href={libraryLevelPath(level, locale)}>
+            <span class="level-n">{t('levels.card')} 0{i + 1}</span>
+            <strong>{level}</strong>
+            <small>{levelLabels[locale][level]}</small>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

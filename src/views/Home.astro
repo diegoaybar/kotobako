@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Levels from '../components/Levels.astro';
+import Catalog from '../components/Catalog.astro';
+import { pagePath } from '../i18n/routes.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+import { getResources } from '../lib/resources.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const resources = await getResources();
+---
+
+<Base locale={locale} page="home" crumbs={[{ label: t('crumb.library') }, { label: t('page.home') }]} alternate={pagePath('home', locale === 'es' ? 'en' : 'es')}>
+  <Hero locale={locale} />
+  <Levels locale={locale} />
+  <Catalog locale={locale} resources={resources} eyebrow={t('catalog.eyebrow')} />
+</Base>

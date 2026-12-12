@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import { pagePath, withBase, type Page } from '../i18n/routes.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+import pkg from '../../package.json';
+
+type Crumb = { label: string; href?: string };
+type Props = { locale: Locale; page?: Page; title?: string; description?: string; crumbs: Crumb[]; alternate: string };
+
+const { locale, page, title, description, crumbs, alternate } = Astro.props;
+const t = useTranslations(locale);
+const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
+const version = pkg.version.split('.').slice(0, 2).join('.');
+const library: Page[] = ['home', 'library', 'saved'];
+const icons: Record<Page, string> = { home: '⌂', library: '▤', saved: '☆', kana: 'あ' };
+const pageTitle = title ? `${title} — Kotobako` : `Kotobako — ${t('site.description')}`;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description ?? t('site.description')} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{pageTitle}</title>
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" hreflang={otherLocale} href={alternate} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try {
+        var stored = JSON.parse(localStorage.getItem('kotobako:theme'));
+      } catch (e) {}
+      document.documentElement.dataset.theme =
+        stored === 'dark' || stored === 'light' ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">{t('a11y.skip')}</a>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href={pagePath('home', locale)}>
+          <span class="mark" lang="ja" aria-hidden="true">言</span>
+          <span>Kotobako<small lang="ja">ことばの箱</small></span>
+        </a>
+        <div class="nav-title" id="nav-library">{t('nav.library')}</div>
+        <nav aria-labelledby="nav-library">
+          {
+            library.map((p) => (
+              <a class="nav" href={pagePath(p, locale)} aria-current={p === page ? 'page' : undefined}>
+                <span aria-hidden="true">{icons[p]}</span> <span>{t(`page.${p}`)}</span>
+              </a>
+            ))
+          }
+        </nav>
+        <div class="nav-title" id="nav-tools">{t('nav.tools')}</div>
+        <nav aria-labelledby="nav-tools">
+          <a class="nav" href={pagePath('kana', locale)} aria-current={page === 'kana' ? 'page' : undefined}>
+            <span aria-hidden="true" lang="ja">{icons.kana}</span> <span>{t('page.kana')}</span>
+          </a>
+        </nav>
+        <div class="side-bottom">
+          <span class="status-dot" aria-hidden="true"></span>
+          {t('site.status')} <small>v{version} · {t('site.statusNote')}</small>
+        </div>
+      </aside>
+      <main id="content" tabindex="-1">
+        <header class="top">
+          <nav class="breadcrumb" aria-label={t('a11y.breadcrumb')}>
+            <ol>
+              {
+                crumbs.map((crumb, i) =>
+                  i === crumbs.length - 1 ? (
+                    <li><strong aria-current="page">{crumb.label}</strong></li>
+                  ) : (
+                    <li>{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : crumb.label}</li>
+                  ),
+                )
+              }
+            </ol>
+          </nav>
+          <div class="top-actions">
+            <a class="icon-button lang-switch" href={alternate} hreflang={otherLocale} lang={otherLocale} aria-label={t('a11y.language')}>
+              {otherLocale.toUpperCase()}
+            </a>
+            <button id="theme" class="icon-button" type="button" aria-label={t('a11y.theme')}>◐</button>
+          </div>
+        </header>
+        <slot />
+        <footer>
+          <span>Kotobako <span lang="ja">ことばの箱</span></span>
+          <span>{t('site.tagline')} · v{version}</span>
+        </footer>
+      </main>
+    </div>
+    <script>
+      import { write } from '../lib/storage.ts';
+
+      document.getElementById('theme')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        write('theme', next);
+      });
+    </script>
+  </body>
+</html>

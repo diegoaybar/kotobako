@@ -1,0 +1,366 @@
+[
+  {
+    "id": "irodori",
+    "title": "Irodori",
+    "provider": "The Japan Foundation",
+    "category": "books",
+    "description": {
+      "es": "PDF y audios para aprender japonés en situaciones cotidianas. Ediciones en español disponibles.",
+      "en": "PDFs and audio for learning Japanese through everyday situations. Spanish and English editions available."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "es",
+      "en"
+    ],
+    "url": "https://www.irodori.jpf.go.jp/en/",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "© The Japan Foundation Japanese-Language Institute, Urawa — personal and educational use only; no commercial use",
+      "url": "https://www.irodori.jpf.go.jp/en/privacy.html"
+    },
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "jlpt-books",
+    "title": "JLPT Official Practice Workbook",
+    "provider": "JLPT",
+    "category": "exams",
+    "description": {
+      "es": "Cuadernos de práctica oficiales con preguntas, respuestas y comprensión auditiva.",
+      "en": "Official practice workbooks with questions, answers and listening comprehension."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2",
+      "N1"
+    ],
+    "levelBasis": "official",
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "url": "https://www.jlpt.jp/e/samples/sampleindex.html",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "© The Japan Foundation / JEES — all rights reserved"
+    },
+    "reviewed": null
+  },
+  {
+    "id": "tadoku",
+    "title": "Tadoku Free Books",
+    "provider": "NPO Tadoku Supporters",
+    "category": "reading",
+    "description": {
+      "es": "Historias graduadas e ilustradas para adquirir fluidez leyendo.",
+      "en": "Illustrated graded stories for building reading fluency."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "ja"
+    ],
+    "url": "https://tadoku.org/japanese/en/free-books-en/",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "CC BY-NC-ND 4.0, with additional conditions from NPO Tadoku Supporters",
+      "url": "https://tadoku.org/japanese/en/free-books-en/note-en/"
+    },
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "marugoto",
+    "title": "Marugoto e-Learning",
+    "provider": "The Japan Foundation",
+    "category": "courses",
+    "description": {
+      "es": "Actividades y materiales complementarios de lengua y cultura japonesa.",
+      "en": "Activities and supplementary materials on Japanese language and culture."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "url": "https://marugoto.jpf.go.jp/en/e-learning/index.html",
+    "access": {
+      "cost": "freemium",
+      "account": "optional"
+    },
+    "license": {
+      "name": "© The Japan Foundation — reproduction for personal use only",
+      "url": "https://marugoto.jpf.go.jp/en/sitepolicy/"
+    },
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "jlpt-samples",
+    "title": "JLPT Sample Questions",
+    "provider": "JLPT",
+    "category": "exams",
+    "description": {
+      "es": "Ejemplos oficiales de cada tipo de pregunta del examen.",
+      "en": "Official examples of every question type in the exam."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2",
+      "N1"
+    ],
+    "levelBasis": "official",
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "url": "https://www.jlpt.jp/e/samples/forlearners.html",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "© The Japan Foundation / JEES — all rights reserved"
+    },
+    "reviewed": null
+  },
+  {
+    "id": "nhk",
+    "title": "Easy Japanese",
+    "provider": "NHK WORLD-JAPAN",
+    "category": "audio",
+    "description": {
+      "es": "Lecciones de conversación y escucha en situaciones reales.",
+      "en": "Conversation and listening lessons set in real-life situations."
+    },
+    "levels": [
+      "N5",
+      "N4"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "es",
+      "en"
+    ],
+    "url": "https://www3.nhk.or.jp/nhkworld/lesson/",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "© NHK — no reuse beyond what copyright law allows; linking permitted",
+      "url": "https://www3.nhk.or.jp/nhkworld/en/terms/"
+    },
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "minato",
+    "title": "Minato",
+    "provider": "The Japan Foundation",
+    "category": "courses",
+    "description": {
+      "es": "Plataforma de cursos en línea; incluye opciones gratuitas.",
+      "en": "Online course platform; includes free options."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "mul"
+    ],
+    "url": "https://minato-jf.jp/",
+    "access": {
+      "cost": "freemium",
+      "account": "required"
+    },
+    "license": {
+      "name": "© The Japan Foundation — materials for personal use only",
+      "url": "https://minato-jf.jp/AccountRegist/UserAgreement"
+    },
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "ojad",
+    "title": "Online Japanese Accent Dictionary",
+    "provider": "Universidad de Tokio",
+    "category": "dictionaries",
+    "description": {
+      "es": "Consulta patrones de entonación y practica el acento tonal.",
+      "en": "Look up intonation patterns and practise pitch accent."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2",
+      "N1"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "url": "https://gavo.t.u-tokyo.ac.jp/ojad/eng/pages/home",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "© OJAD project, The University of Tokyo — see the site's terms of use"
+    },
+    "reviewed": null
+  },
+  {
+    "id": "jisho",
+    "title": "Jisho",
+    "provider": "Jisho.org",
+    "category": "dictionaries",
+    "description": {
+      "es": "Diccionario japonés-inglés con palabras, kanji y ejemplos.",
+      "en": "Japanese–English dictionary with words, kanji and examples."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2",
+      "N1"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "url": "https://jisho.org/",
+    "access": {
+      "cost": "free",
+      "account": "optional"
+    },
+    "license": {
+      "name": "No site license stated; dictionary data from EDRDG under its licence, example sentences from Tatoeba (CC BY)",
+      "url": "https://jisho.org/about"
+    },
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "taekim",
+    "title": "Tae Kim’s Guide to Japanese",
+    "provider": "Tae Kim",
+    "category": "grammar",
+    "description": {
+      "es": "Guía de gramática desde los fundamentos hasta construcciones más complejas.",
+      "en": "Grammar guide from the fundamentals to more complex constructions."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "en"
+    ],
+    "url": "https://guidetojapanese.org/learn/",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "CC BY-NC-SA 3.0 US",
+      "url": "https://creativecommons.org/licenses/by-nc-sa/3.0/us/"
+    },
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "aozora",
+    "title": "Aozora Bunko",
+    "provider": "Aozora Bunko",
+    "category": "reading",
+    "description": {
+      "es": "Biblioteca digital de literatura japonesa para lectura avanzada.",
+      "en": "Digital library of Japanese literature for advanced reading."
+    },
+    "levels": [
+      "N2",
+      "N1"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "ja"
+    ],
+    "url": "https://www.aozora.gr.jp/",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "Public-domain works free to reuse; works still in copyright need the rights holder’s permission",
+      "url": "https://www.aozora.gr.jp/guide/kijyunn.html"
+    },
+    "reviewed": "2026-12-12"
+  },
+  {
+    "id": "kanjivg",
+    "title": "KanjiVG",
+    "provider": "KanjiVG",
+    "category": "writing",
+    "description": {
+      "es": "Diagramas y datos de orden de trazos de caracteres japoneses.",
+      "en": "Stroke-order diagrams and data for Japanese characters."
+    },
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2",
+      "N1"
+    ],
+    "levelBasis": "editorial",
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "url": "https://kanjivg.tagaini.net/",
+    "access": {
+      "cost": "free",
+      "account": "none"
+    },
+    "license": {
+      "name": "CC BY-SA 3.0 — © Ulrich Apel",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "reviewed": "2026-12-12"
+  }
+]

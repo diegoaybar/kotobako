@@ -1,0 +1,27 @@
+---
+type Props = { id: string; label: string; text?: string };
+const { id, label, text } = Astro.props;
+---
+
+<button class:list={['save', { 'save-labelled': text }]} type="button" data-save={id} aria-pressed="false" aria-label={text ? undefined : label}>
+  <span class="save-icon" aria-hidden="true"></span>{text && <span>{text}</span>}
+</button>
+
+<script>
+  import { readSaved, toggleSaved, SAVED_EVENT } from '../lib/storage.ts';
+
+  const sync = () => {
+    const saved = readSaved();
+    document.querySelectorAll<HTMLButtonElement>('[data-save]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(saved.has(button.dataset.save ?? '')));
+    });
+  };
+
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-save]');
+    if (button?.dataset.save) toggleSaved(button.dataset.save);
+  });
+  document.addEventListener(SAVED_EVENT, sync);
+  addEventListener('storage', sync);
+  sync();
+</script>
