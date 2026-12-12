@@ -1,0 +1,47 @@
+---
+import { getWords } from '../lib/data.ts';
+import Tool from './Tool.astro';
+import Quiz from '../components/Quiz.astro';
+import { themes } from '../lib/schema.ts';
+import { wordItems } from '../lib/practice.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const words = await getWords();
+const groups = themes.map((theme) => ({ id: theme, label: t(`theme.${theme}`) }));
+const modes = [
+  { id: 'meaning', label: t('vocab.toMeaning'), prompt: 'ja', answer: 'meaning' },
+  { id: 'word', label: t('vocab.toWord'), prompt: 'meaning', answer: 'ja' },
+] as const;
+---
+
+<Tool locale={locale} tool="vocabulary" title={t('vocab.title')} subtitle={t('vocab.subtitle', { n: words.length })}>
+  <Quiz locale={locale} items={wordItems(words, locale)} modes={[...modes]} groups={groups} />
+  <noscript><p class="note">{t('quiz.noScript')}</p></noscript>
+  <p class="note tool-note">{t('vocab.note')}</p>
+  <h2 class="chart-title">{t('vocab.reference')}</h2>
+  <div class="word-groups">
+    {
+      groups.map((group) => (
+        <section class="word-group" aria-labelledby={`theme-${group.id}`}>
+          <h3 id={`theme-${group.id}`}>{group.label}</h3>
+          <dl>
+            {words
+              .filter((w) => w.theme === group.id)
+              .map((w) => (
+                <div>
+                  <dt>
+                    <span lang="ja">{w.word}</span>
+                    {w.reading !== w.word && <small lang="ja">{w.reading}</small>}
+                  </dt>
+                  <dd>{w.meaning[locale]}</dd>
+                </div>
+              ))}
+          </dl>
+        </section>
+      ))
+    }
+  </div>
+</Tool>

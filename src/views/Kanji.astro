@@ -1,0 +1,39 @@
+---
+import { getKanji } from '../lib/data.ts';
+import Tool from './Tool.astro';
+import Quiz from '../components/Quiz.astro';
+import { kanjiItems } from '../lib/practice.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const kanji = await getKanji();
+const modes = [
+  { id: 'meaning', label: t('kanji.toMeaning'), prompt: 'ja', answer: 'meaning' },
+  { id: 'kanji', label: t('kanji.toKanji'), prompt: 'meaning', answer: 'ja' },
+  { id: 'reading', label: t('kanji.toReading'), prompt: 'ja', answer: 'reading' },
+] as const;
+---
+
+<Tool locale={locale} tool="kanji" title={t('kanji.title')} subtitle={t('kanji.subtitle', { n: kanji.length })}>
+  <Quiz locale={locale} items={kanjiItems(kanji, locale)} modes={[...modes]} groups={[{ id: 'N5', label: 'N5' }, { id: 'N4', label: 'N4' }]} />
+  <noscript><p class="note">{t('quiz.noScript')}</p></noscript>
+  <p class="note tool-note">{t('kanji.note')}</p>
+  <h2 class="chart-title">{t('kanji.reference')}</h2>
+  <ul class="kanji-grid" role="list">
+    {
+      kanji.map((k) => (
+        <li class="kanji-card">
+          <strong lang="ja">{k.kanji}</strong>
+          <span class="kanji-meaning">{k.meaning[locale]}</span>
+          <dl>
+            <div><dt>{t('kanji.on')}</dt><dd lang="ja">{k.on.join('・')}</dd></div>
+            {k.kun.length > 0 && <div><dt>{t('kanji.kun')}</dt><dd lang="ja">{k.kun.join('・')}</dd></div>}
+          </dl>
+          <span class="kanji-meta">{k.level} · {t('kanji.strokes', { n: k.strokes })}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Tool>

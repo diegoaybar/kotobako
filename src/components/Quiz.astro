@@ -1,0 +1,203 @@
+---
+import type { QuizItem, QuizMode } from '../lib/quiz.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+import Icon from './Icon.astro';
+
+type Group = { id: string; label: string };
+type Props = { locale: Locale; items: QuizItem[]; modes: QuizMode[]; groups?: Group[]; allGroup?: boolean; audio?: boolean };
+
+const { locale, items, modes, groups = [], allGroup = true, audio = false } = Astro.props;
+const t = useTranslations(locale);
+const groupButtons = allGroup ? [{ id: 'all', label: t('quiz.all') }, ...groups] : groups;
+---
+
+<div
+  class="practice quiz js-only"
+  data-quiz
+  data-modes={JSON.stringify(modes)}
+  data-correct={t('kana.correct')}
+  data-wrong={t('quiz.wrong')}
+  data-audio={audio ? '' : undefined}
+>
+  <div class="practice-top">
+    {
+      modes.length > 1 ? (
+        <div class="chips" role="group" aria-label={t('quiz.mode')}>
+          {modes.map((mode, i) => (
+            <button class="chip" type="button" data-mode={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {mode.label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <span />
+      )
+    }
+    <span><span class="sr-only">{t('kana.score')}: </span><span data-score aria-live="polite">0 / 0</span></span>
+  </div>
+  {
+    groups.length > 0 && (
+      <div class="chips quiz-groups" role="group" aria-label={t('quiz.set')}>
+        {groupButtons.map((group, i) => (
+          <button class="chip" type="button" data-group={group.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {group.label}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  {
+    audio && (
+      <p class="voice-status" data-voice-status hidden data-unsupported={t('listening.unsupported')} data-no-voice={t('listening.noVoice')} />
+    )
+  }
+  <p class="muted" id="quiz-prompt">{t(audio ? 'listening.prompt' : 'quiz.prompt')}</p>
+  {
+    audio ? (
+      <div class="listen-controls">
+        <button class="listen" type="button" data-play>
+          <Icon name="volume" size={20} /> {t('listening.play')}
+        </button>
+        <button class="chip" type="button" data-slow aria-pressed="false">{t('listening.slow')}</button>
+      </div>
+    ) : (
+      <div data-prompt class="quiz-prompt" />
+    )
+  }
+  <div data-choices class="choices" role="group" aria-labelledby="quiz-prompt"></div>
+  <p data-feedback aria-live="polite" class="feedback"></p>
+  <button data-next class="primary" type="button" disabled>{t('kana.next')} <Icon name="next" /></button>
+  <button data-reset class="plain" type="button">{t('kana.reset')}</button>
+  <script is:inline type="application/json" data-items set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
+</div>
+
+<script>
+  import { nextIndex } from '../lib/kana.ts';
+  import { choicesFor, type Field, type QuizItem, type QuizMode } from '../lib/quiz.ts';
+  import { japaneseVoice, speak, speechSupported } from '../lib/speech.ts';
+
+  const root = document.querySelector<HTMLElement>('[data-quiz]');
+  if (root) {
+    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const items = JSON.parse($('[data-items]').textContent ?? '[]') as QuizItem[];
+    const modes = JSON.parse(root.dataset.modes ?? '[]') as QuizMode[];
+    const choices = $('[data-choices]');
+    const next = $<HTMLButtonElement>('[data-next]');
+    const audio = root.hasAttribute('data-audio');
+    let mode = modes[0]!;
+    let group = root.querySelector<HTMLElement>('[data-group]')?.dataset.group ?? 'all';
+    let current = -1;
+    let correct = 0;
+    let total = 0;
+    let answered = false;
+    let slow = false;
+    let voice: SpeechSynthesisVoice | undefined;
+
+    const isJapanese = (field: Field | 'audio') => field === 'ja' || field === 'reading';
+    const pool = () => items.flatMap((item, i) => (group === 'all' || item.group === group ? [i] : []));
+    const describe = (item: QuizItem) => [item.ja, item.reading === item.ja ? '' : item.reading, item.meaning].filter(Boolean).join(' · ');
+
+    const play = () => {
+      const item = items[current];
+      if (item && voice) speak(item.reading, voice, slow);
+    };
+
+    const question = (autoplay = true) => {
+      const indices = pool();
+      current = indices[nextIndex(indices.indexOf(current), Math.random, indices.length)] ?? 0;
+      answered = false;
+      const item = items[current]!;
+      if (mode.prompt !== 'audio') {
+        const prompt = $('[data-prompt]');
+        prompt.textContent = item[mode.prompt];
+        prompt.lang = isJapanese(mode.prompt) ? 'ja' : document.documentElement.lang;
+        prompt.dataset.size = isJapanese(mode.prompt) ? String(Math.min([...item[mode.prompt]].length, 4)) : 'text';
+      }
+      choices.replaceChildren(
+        ...choicesFor(items, indices, current, mode.answer).map((i) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'choice';
+          button.dataset.answer = String(i);
+          button.textContent = items[i]?.[mode.answer] ?? '';
+          if (isJapanese(mode.answer)) button.lang = 'ja';
+          return button;
+        }),
+      );
+      $('[data-feedback]').textContent = '';
+      next.disabled = true;
+      if (audio && autoplay) play();
+    };
+
+    const reset = () => {
+      correct = total = 0;
+      $('[data-score]').textContent = '0 / 0';
+      question();
+    };
+
+    const select = (attribute: string, active: Element) => {
+      root.querySelectorAll(`[${attribute}]`).forEach((b) => b.setAttribute('aria-pressed', String(b === active)));
+    };
+
+    choices.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-answer]');
+      if (!button || answered) return;
+      answered = true;
+      total++;
+      const item = items[current]!;
+      const good = items[Number(button.dataset.answer)]?.[mode.answer] === item[mode.answer];
+      if (good) correct++;
+      $('[data-score]').textContent = `${correct} / ${total}`;
+      for (const option of choices.querySelectorAll<HTMLButtonElement>('[data-answer]')) {
+        option.disabled = true;
+        if (option.textContent === item[mode.answer]) option.classList.add('correct');
+      }
+      if (!good) button.classList.add('wrong');
+      const verdict = good ? (root.dataset.correct ?? '') : (root.dataset.wrong ?? '').replace('{answer}', item[mode.answer]);
+      $('[data-feedback]').textContent = `${verdict}\n${describe(item)}`;
+      next.disabled = false;
+      next.focus();
+    });
+
+    root.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      const modeButton = target.closest<HTMLButtonElement>('[data-mode]');
+      const groupButton = target.closest<HTMLButtonElement>('[data-group]');
+      const slowButton = target.closest<HTMLButtonElement>('[data-slow]');
+      if (modeButton) {
+        mode = modes[Number(modeButton.dataset.mode)] ?? mode;
+        select('data-mode', modeButton);
+        reset();
+      } else if (groupButton) {
+        group = groupButton.dataset.group ?? 'all';
+        select('data-group', groupButton);
+        reset();
+      } else if (slowButton) {
+        slow = !slow;
+        slowButton.setAttribute('aria-pressed', String(slow));
+        play();
+      } else if (target.closest('[data-play]')) {
+        play();
+      }
+    });
+
+    next.addEventListener('click', () => question());
+    $('[data-reset]').addEventListener('click', reset);
+
+    if (audio) {
+      const status = $('[data-voice-status]');
+      const controls = [$<HTMLButtonElement>('[data-play]'), $<HTMLButtonElement>('[data-slow]')];
+      const refresh = () => {
+        voice = speechSupported() ? japaneseVoice() : undefined;
+        status.hidden = Boolean(voice);
+        status.textContent = speechSupported() ? (status.dataset.noVoice ?? '') : (status.dataset.unsupported ?? '');
+        controls.forEach((button) => (button.disabled = !voice));
+        choices.hidden = !voice;
+      };
+      refresh();
+      if (speechSupported()) speechSynthesis.addEventListener('voiceschanged', refresh);
+    }
+
+    question(false);
+  }
+</script>

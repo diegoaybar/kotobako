@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { pagePath, type Tool } from '../i18n/routes.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+
+type Props = { locale: Locale; tool: Tool; title: string; subtitle: string };
+const { locale, tool, title, subtitle } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<Base
+  locale={locale}
+  page={tool}
+  title={t(`page.${tool}`)}
+  crumbs={[{ label: t('crumb.library'), href: pagePath('home', locale) }, { label: t(`page.${tool}`) }]}
+  alternate={pagePath(tool, locale === 'es' ? 'en' : 'es')}
+>
+  <div class="section-head">
+    <h1>{title}</h1>
+    <span class="muted">{subtitle}</span>
+  </div>
+  <slot />
+</Base>

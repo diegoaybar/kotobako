@@ -16,9 +16,10 @@ export function shuffle<T>(items: T[], random: Random = Math.random): T[] {
   return items;
 }
 
-export function nextIndex(previous: number, random: Random = Math.random): number {
+export function nextIndex(previous: number, random: Random = Math.random, length = readings.length): number {
+  if (length < 2) return 0;
   let index: number;
-  do index = Math.floor(random() * readings.length);
+  do index = Math.floor(random() * length);
   while (index === previous);
   return index;
 }

@@ -28,6 +28,13 @@ Cada push a `main` se prueba y se publica en GitHub Pages con `.github/workflows
 - Filtros por texto, nivel y categoría que funcionan sin distinguir mayúsculas ni tildes y se reflejan en la URL.
 - Se mantienen favoritos, tema oscuro y práctica de kana; las preferencias existentes de v0.1 siguen funcionando.
 
+## v0.3
+
+- Nuevas herramientas: kanji (102, con lecturas y número de trazos), vocabulario (104 palabras por temas), escucha y escritura.
+- La escucha usa la síntesis de voz del navegador y solo voces japonesas instaladas en el dispositivo, para no enviar texto a otros servicios. Sin voz local, la página explica cómo añadir una.
+- La escritura es un lienzo con guía, deshacer y comparación con el modelo; en los kanji compara el número de trazos. El orden de los trazos queda pendiente (requiere datos de KanjiVG, CC BY-SA 3.0).
+- Las listas de kanji y vocabulario (`src/data/kanji.json`, `src/data/vocabulary.json`) y sus traducciones son una selección propia del proyecto. El JLPT no publica listas oficiales desde 2010, así que sus niveles son sugerencias editoriales.
+
 ## Estructura
 
 ```

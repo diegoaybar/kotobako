@@ -1,7 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
+import Tool from './Tool.astro';
 import KanaPractice from '../components/KanaPractice.astro';
-import { pagePath } from '../i18n/routes.ts';
 import { useTranslations, type Locale } from '../i18n/ui.ts';
 
 type Props = { locale: Locale };
@@ -9,16 +8,6 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<Base
-  locale={locale}
-  page="kana"
-  title={t('page.kana')}
-  crumbs={[{ label: t('crumb.library'), href: pagePath('home', locale) }, { label: t('page.kana') }]}
-  alternate={pagePath('kana', locale === 'es' ? 'en' : 'es')}
->
-  <div class="section-head">
-    <h1>{t('kana.title')}</h1>
-    <span class="muted">{t('kana.subtitle')}</span>
-  </div>
+<Tool locale={locale} tool="kana" title={t('kana.title')} subtitle={t('kana.subtitle')}>
   <KanaPractice locale={locale} />
-</Base>
+</Tool>

@@ -25,3 +25,8 @@ test('choices are four unique readings including the answer', () => {
     assert.ok(choices.includes(answer));
   }
 });
+
+test('nextIndex handles a custom length and single-item pools', () => {
+  assert.equal(nextIndex(0, () => 0.99, 3), 2);
+  assert.equal(nextIndex(0, Math.random, 1), 0);
+});

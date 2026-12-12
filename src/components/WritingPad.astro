@@ -1,0 +1,179 @@
+---
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+import type { WritingItem } from '../lib/practice.ts';
+import Icon from './Icon.astro';
+
+type Group = { id: string; label: string };
+type Props = { locale: Locale; items: WritingItem[]; groups: Group[] };
+
+const { locale, items, groups } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="practice writing js-only" data-writing data-strokes-text={t('writing.strokes')}>
+  <div class="practice-top">
+    <div class="chips" role="group" aria-label={t('quiz.set')}>
+      {
+        groups.map((group, i) => (
+          <button class="chip" type="button" data-group={group.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {group.label}
+          </button>
+        ))
+      }
+    </div>
+    <span><span class="sr-only">{t('writing.score')}: </span><span data-score aria-live="polite">0 / 0</span></span>
+  </div>
+  <p class="writing-prompt"><span class="muted">{t('writing.prompt')}</span> <strong data-prompt></strong> <span class="muted" data-detail></span></p>
+  <div class="pad" data-pad>
+    <span class="pad-guide" data-guide lang="ja" aria-hidden="true"></span>
+    <canvas data-canvas role="img" aria-label={t('writing.canvas')}></canvas>
+  </div>
+  <div class="pad-tools">
+    <button class="chip" type="button" data-toggle-guide aria-pressed="false">{t('writing.guide')}</button>
+    <button class="icon-button" type="button" data-undo aria-label={t('writing.undo')}><Icon name="undo" /></button>
+    <button class="icon-button" type="button" data-clear aria-label={t('writing.clear')}><Icon name="clear" /></button>
+  </div>
+  <p data-feedback aria-live="polite" class="feedback"></p>
+  <div class="pad-actions">
+    <button class="primary" type="button" data-compare>{t('writing.compare')}</button>
+    <button class="primary" type="button" data-good hidden>{t('writing.good')}</button>
+    <button class="secondary" type="button" data-again hidden>{t('writing.again')}</button>
+  </div>
+  <script is:inline type="application/json" data-items set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
+</div>
+<noscript><p class="note">{t('writing.noScript')}</p></noscript>
+<p class="note">{t('writing.note')}</p>
+
+<script>
+  import { nextIndex } from '../lib/kana.ts';
+  import type { WritingItem } from '../lib/practice.ts';
+
+  type Point = [number, number];
+  const root = document.querySelector<HTMLElement>('[data-writing]');
+
+  if (root) {
+    const $ = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const items = JSON.parse($('[data-items]').textContent ?? '[]') as WritingItem[];
+    const canvas = $<HTMLCanvasElement>('[data-canvas]');
+    const context = canvas.getContext('2d')!;
+    const pad = $('[data-pad]');
+    const guide = $('[data-guide]');
+    const buttons = { compare: $('[data-compare]'), good: $('[data-good]'), again: $('[data-again]') };
+    let group = items[0]?.group ?? '';
+    let current = -1;
+    let strokes: Point[][] = [];
+    let drawing: Point[] | null = null;
+    let good = 0;
+    let total = 0;
+
+    const draw = () => {
+      const size = canvas.width;
+      context.clearRect(0, 0, size, size);
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      context.lineWidth = size * 0.035;
+      context.strokeStyle = getComputedStyle(pad).color;
+      for (const stroke of strokes) {
+        context.beginPath();
+        stroke.forEach(([x, y], i) => (i ? context.lineTo(x * size, y * size) : context.moveTo(x * size, y * size)));
+        if (stroke.length === 1) context.lineTo(stroke[0]![0] * size + 0.1, stroke[0]![1] * size);
+        context.stroke();
+      }
+    };
+
+    const resize = () => {
+      const size = Math.round(pad.clientWidth * devicePixelRatio);
+      if (canvas.width !== size) {
+        canvas.width = canvas.height = size;
+        draw();
+      }
+    };
+
+    const point = (event: PointerEvent): Point => {
+      const box = canvas.getBoundingClientRect();
+      return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height];
+    };
+
+    const setRevealed = (revealed: boolean) => {
+      pad.toggleAttribute('data-revealed', revealed);
+      buttons.compare.hidden = revealed;
+      buttons.good.hidden = buttons.again.hidden = !revealed;
+    };
+
+    const question = () => {
+      const pool = items.flatMap((item, i) => (item.group === group ? [i] : []));
+      current = pool[nextIndex(pool.indexOf(current), Math.random, pool.length)] ?? 0;
+      const item = items[current]!;
+      $('[data-prompt]').textContent = item.prompt;
+      $('[data-detail]').textContent = item.detail;
+      guide.textContent = item.ja;
+      strokes = [];
+      draw();
+      setRevealed(false);
+      $('[data-feedback]').textContent = '';
+    };
+
+    const score = (ok: boolean) => {
+      total++;
+      if (ok) good++;
+      $('[data-score]').textContent = `${good} / ${total}`;
+      question();
+    };
+
+    canvas.addEventListener('pointerdown', (event) => {
+      if (pad.hasAttribute('data-revealed')) return;
+      canvas.setPointerCapture(event.pointerId);
+      drawing = [point(event)];
+      strokes.push(drawing);
+      draw();
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (!drawing) return;
+      const samples = event.getCoalescedEvents?.() ?? [];
+      for (const sample of samples.length ? samples : [event]) drawing.push(point(sample));
+      draw();
+    });
+    const end = () => (drawing = null);
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+
+    root.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      const groupButton = target.closest<HTMLButtonElement>('[data-group]');
+      const guideButton = target.closest<HTMLButtonElement>('[data-toggle-guide]');
+      if (groupButton) {
+        group = groupButton.dataset.group ?? group;
+        root.querySelectorAll('[data-group]').forEach((b) => b.setAttribute('aria-pressed', String(b === groupButton)));
+        good = total = 0;
+        $('[data-score]').textContent = '0 / 0';
+        question();
+      } else if (guideButton) {
+        const on = guideButton.getAttribute('aria-pressed') !== 'true';
+        guideButton.setAttribute('aria-pressed', String(on));
+        pad.toggleAttribute('data-guide-on', on);
+      } else if (target.closest('[data-undo]')) {
+        strokes.pop();
+        draw();
+      } else if (target.closest('[data-clear]')) {
+        strokes = [];
+        draw();
+      } else if (target.closest('[data-compare]')) {
+        setRevealed(true);
+        const item = items[current]!;
+        $('[data-feedback]').textContent = item.strokes
+          ? (root.dataset.strokesText ?? '').replace('{mine}', String(strokes.length)).replace('{total}', String(item.strokes))
+          : '';
+        buttons.good.focus();
+      } else if (target.closest('[data-good]')) {
+        score(true);
+      } else if (target.closest('[data-again]')) {
+        score(false);
+      }
+    });
+
+    new ResizeObserver(resize).observe(pad);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    resize();
+    question();
+  }
+</script>

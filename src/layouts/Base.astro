@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { pagePath, withBase, type Page } from '../i18n/routes.ts';
+import { pagePath, tools, withBase, type Page } from '../i18n/routes.ts';
 import { useTranslations, type Locale } from '../i18n/ui.ts';
 import pkg from '../../package.json';
 import Icon from '../components/Icon.astro';
@@ -13,7 +13,7 @@ const t = useTranslations(locale);
 const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
 const version = pkg.version.split('.').slice(0, 2).join('.');
 const library: Page[] = ['home', 'library', 'saved'];
-const icons = { home: 'home', library: 'library', saved: 'bookmark', kana: 'languages' } as const;
+const icons = { home: 'home', library: 'library', saved: 'bookmark', kana: 'languages', kanji: 'kanji', vocabulary: 'vocabulary', listening: 'listening', writing: 'writing' } as const;
 const pageTitle = title ? `${title} — Kotobako` : `Kotobako — ${t('site.description')}`;
 ---
 
@@ -56,9 +56,13 @@ const pageTitle = title ? `${title} — Kotobako` : `Kotobako — ${t('site.desc
         </nav>
         <div class="nav-title" id="nav-tools">{t('nav.tools')}</div>
         <nav aria-labelledby="nav-tools">
-          <a class="nav" href={pagePath('kana', locale)} aria-current={page === 'kana' ? 'page' : undefined}>
-            <Icon name={icons.kana} /><span>{t('page.kana')}</span>
-          </a>
+          {
+            tools.map((p) => (
+              <a class="nav" href={pagePath(p, locale)} aria-current={p === page ? 'page' : undefined}>
+                <Icon name={icons[p]} /><span>{t(`page.${p}`)}</span>
+              </a>
+            ))
+          }
         </nav>
         <div class="side-bottom">
           {t('site.status')} · v{version}<small>{t('site.statusNote')}</small>

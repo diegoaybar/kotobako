@@ -1,0 +1,23 @@
+---
+import { getWords } from '../lib/data.ts';
+import Tool from './Tool.astro';
+import Quiz from '../components/Quiz.astro';
+import { kanaItems, wordItems } from '../lib/practice.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const words = await getWords();
+const items = [...wordItems(words, locale).map((item) => ({ ...item, group: 'vocabulary' })), ...kanaItems('hira'), ...kanaItems('kata')];
+const groups = [
+  { id: 'vocabulary', label: t('listening.vocabulary') },
+  { id: 'hira', label: t('kana.hira') },
+  { id: 'kata', label: t('kana.kata') },
+];
+---
+
+<Tool locale={locale} tool="listening" title={t('listening.title')} subtitle={t('listening.subtitle')}>
+  <Quiz locale={locale} items={items} modes={[{ id: 'audio', label: '', prompt: 'audio', answer: 'ja' }]} groups={groups} allGroup={false} audio />
+  <noscript><p class="note">{t('listening.noScript')}</p></noscript>
+</Tool>

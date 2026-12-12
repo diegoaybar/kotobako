@@ -1,0 +1,22 @@
+---
+import { getKanji } from '../lib/data.ts';
+import Tool from './Tool.astro';
+import WritingPad from '../components/WritingPad.astro';
+import { kanaWritingItems, kanjiWritingItems } from '../lib/practice.ts';
+import { useTranslations, type Locale } from '../i18n/ui.ts';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const kanji = await getKanji();
+const items = [...kanaWritingItems('hira'), ...kanaWritingItems('kata'), ...kanjiWritingItems(kanji, locale)];
+const groups = [
+  { id: 'hira', label: t('kana.hira') },
+  { id: 'kata', label: t('kana.kata') },
+  { id: 'kanji', label: t('page.kanji') },
+];
+---
+
+<Tool locale={locale} tool="writing" title={t('writing.title')} subtitle={t('writing.subtitle')}>
+  <WritingPad locale={locale} items={items} groups={groups} />
+</Tool>
